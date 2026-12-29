@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 04 — Live Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --anirban_bg: #0b1120;
+      --anirban_card: rgba(17, 24, 39, 0.88);
+      --anirban_card_inner: rgba(30, 41, 59, 0.72);
+      --anirban_text: #f8fafc;
+      --anirban_muted: #94a3b8;
+      --anirban_border: rgba(148, 163, 184, 0.2);
+      --anirban_accent: #38bdf8;
+      --anirban_accent_dark: #0284c7;
+      --anirban_danger: #f87171;
+      --anirban_danger_bg: rgba(239, 68, 68, 0.14);
+      --anirban_radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--anirban_bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(37, 99, 235, 0.2), transparent 45%);
+      color: var(--anirban_text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 36px 16px 56px;
+    }
+
+    .anirban_weather_app {
+      width: 100%;
+      max-width: 860px;
+      background: var(--anirban_card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--anirban_border);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      align-self: flex-start;
+    }
+
+    .anirban_weather_header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .anirban_project_badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--anirban_accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .anirban_weather_header h1 {
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .anirban_weather_subtitle {
+      font-size: 0.9rem;
+      color: var(--anirban_muted);
+      margin-top: 4px;
+    }
+
+    /* Search */
+    .anirban_search_form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .anirban_search_input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--anirban_border);
+      background: var(--anirban_card_inner);
+      color: var(--anirban_text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .anirban_search_input:focus {
+      border-color: var(--anirban_accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .anirban_search_btn {
+      padding: 0 22px;
+      border: none;
+      border-radius: 12px;
+      background: var(--anirban_accent);
+      color: #061224;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .anirban_search_btn:hover:not(:disabled) {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+
+    .anirban_search_btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .anirban_quick_cities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .anirban_chip {
+      background: var(--anirban_card_inner);
+      border: 1px solid var(--anirban_border);
+      color: var(--anirban_muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .anirban_chip:hover {
+      color: var(--anirban_text);
+      border-color: var(--anirban_accent);
+    }
+
+    /* Status / Error */
+    .anirban_status_box {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .anirban_status_box.loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--anirban_card_inner);
+      border: 1px solid var(--anirban_border);
+      color: var(--anirban_muted);
+    }
+
+    .anirban_status_box.error {
+      display: block;
+      background: var(--anirban_danger_bg);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--anirban_danger);
+    }
+
+    .anirban_spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(148, 163, 184, 0.3);
+      border-top-color: var(--anirban_accent);
+      border-radius: 50%;
+      animation: anirban_spin 0.75s linear infinite;
+    }
+
+    @keyframes anirban_spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Current Weather Card */
+    .anirban_current_card {
+      background: var(--anirban_card_inner);
+      border: 1px solid var(--anirban_border);
+      border-radius: var(--anirban_radius);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .anirban_current_top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .anirban_city_name {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .anirban_city_meta {
+      font-size: 0.84rem;
+      color: var(--anirban_muted);
+      margin-top: 4px;
+    }
+
+    .anirban_temp_wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .anirban_weather_icon {
+      font-size: 3.1rem;
+      line-height: 1;
+    }
+
+    .anirban_temp_value {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .anirban_condition_text {
+      font-size: 0.92rem;
+      color: var(--anirban_accent);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .anirban_metrics_grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .anirban_metric_box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--anirban_border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .anirban_metric_box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--anirban_muted);
+      margin-bottom: 6px;
+    }
+
+    .anirban_metric_box strong {
+      font-size: 1.12rem;
+    }
+
+    /* 5-Day Forecast */
+    .anirban_forecast_title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .anirban_forecast_grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .anirban_day_card {
+      background: var(--anirban_card_inner);
+      border: 1px solid var(--anirban_border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .anirban_day_card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .anirban_day_name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .anirban_day_date {
+      font-size: 0.74rem;
+      color: var(--anirban_muted);
+      margin-bottom: 10px;
+    }
+
+    .anirban_day_icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .anirban_day_desc {
+      font-size: 0.76rem;
+      color: var(--anirban_muted);
+      min-height: 30px;
+      margin-bottom: 8px;
+    }
+
+    .anirban_day_temps {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .anirban_day_temps .min {
+      color: var(--anirban_muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .anirban_forecast_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .anirban_weather_app {
+        padding: 20px;
+      }
+
+      .anirban_search_form {
+        flex-direction: column;
+      }
+
+      .anirban_search_btn {
+        padding: 12px;
+      }
+
+      .anirban_forecast_grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="anirban_weather_app">
+    <header class="anirban_weather_header">
+      <div>
+        <span class="anirban_project_badge">Project 04 · Fetch API</span>
+        <h1>Live Weather Dashboard</h1>
+        <p class="anirban_weather_subtitle">
+          Real-time city temperature, weather icons, and 5-day forecasts powered by Open-Meteo.
+        </p>
+      </div>
+    </header>
+
+    <form class="anirban_search_form" id="anirban_search_form">
+      <input
+        type="text"
+        id="anirban_city_input"
+        class="anirban_search_input"
+        placeholder="Search city (e.g., Kolkata, Belda, Mumbai, London)..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="anirban_search_btn" id="anirban_search_btn">
+        Search
+      </button>
+    </form>
+
+    <div class="anirban_quick_cities" id="anirban_quick_cities">
+      <button type="button" class="anirban_chip" data-city="Kolkata">Kolkata</button>
+      <button type="button" class="anirban_chip" data-city="Delhi">Delhi</button>
+      <button type="button" class="anirban_chip" data-city="Mumbai">Mumbai</button>
+      <button type="button" class="anirban_chip" data-city="London">London</button>
+      <button type="button" class="anirban_chip" data-city="Tokyo">Tokyo</button>
+    </div>
+
+    <div class="anirban_status_box" id="anirban_status_box" role="alert"></div>
+
+    <section id="anirban_weather_content" hidden>
+      <div class="anirban_current_card">
+        <div class="anirban_current_top">
+          <div>
+            <h2 class="anirban_city_name" id="anirban_city_name">—</h2>
+            <p class="anirban_city_meta" id="anirban_city_meta">—</p>
+          </div>
+          <div class="anirban_temp_wrap">
+            <span class="anirban_weather_icon" id="anirban_current_icon">☀️</span>
+            <div>
+              <div class="anirban_temp_value" id="anirban_current_temp">--°C</div>
+              <div class="anirban_condition_text" id="anirban_current_desc">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="anirban_metrics_grid">
+          <div class="anirban_metric_box">
+            <span>Feels Like</span>
+            <strong id="anirban_feels_like">—</strong>
+          </div>
+          <div class="anirban_metric_box">
+            <span>Humidity</span>
+            <strong id="anirban_humidity">—</strong>
+          </div>
+          <div class="anirban_metric_box">
+            <span>Wind Speed</span>
+            <strong id="anirban_wind">—</strong>
+          </div>
+          <div class="anirban_metric_box">
+            <span>Updated</span>
+            <strong id="anirban_updated">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="anirban_forecast_title">5-Day Forecast</h3>
+      <div class="anirban_forecast_grid" id="anirban_forecast_grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const searchForm = document.getElementById("anirban_search_form");
+    const cityInput = document.getElementById("anirban_city_input");
+    const searchBtn = document.getElementById("anirban_search_btn");
+    const quickCities = document.getElementById("anirban_quick_cities");
+    const statusBox = document.getElementById("anirban_status_box");
+    const weatherContent = document.getElementById("anirban_weather_content");
+    const forecastGrid = document.getElementById("anirban_forecast_grid");
+
+    const WEATHER_MAP = {
+      0: { label: "Clear Sky", icon: "☀️" },
+      1: { label: "Mainly Clear", icon: "🌤️" },
+      2: { label: "Partly Cloudy", icon: "⛅" },
+      3: { label: "Overcast", icon: "☁️" },
+      45: { label: "Foggy", icon: "🌫️" },
+      48: { label: "Rime Fog", icon: "🌫️" },
+      51: { label: "Light Drizzle", icon: "🌦️" },
+      53: { label: "Drizzle", icon: "🌦️" },
+      55: { label: "Dense Drizzle", icon: "🌧️" },
+      61: { label: "Light Rain", icon: "🌦️" },
+      63: { label: "Moderate Rain", icon: "🌧️" },
+      65: { label: "Heavy Rain", icon: "🌧️" },
+      71: { label: "Light Snow", icon: "🌨️" },
+      73: { label: "Snow", icon: "❄️" },
+      75: { label: "Heavy Snow", icon: "❄️" },
+      80: { label: "Rain Showers", icon: "🌦️" },
+      81: { label: "Heavy Showers", icon: "🌧️" },
+      95: { label: "Thunderstorm", icon: "⛈️" }
+    };
+
+    function getWeatherInfo(code) {
+      return WEATHER_MAP[code] || { label: "Cloudy", icon: "🌤️" };
+    }
+
+    function setLoading(isLoading, msg = "Fetching live weather...") {
+      searchBtn.disabled = isLoading;
+      if (isLoading) {
+        statusBox.className = "anirban_status_box loading";
+        statusBox.innerHTML = `<span class="anirban_spinner"></span><span>${msg}</span>`;
+      } else {
+        statusBox.className = "anirban_status_box";
+        statusBox.textContent = "";
+      }
+    }
+
+    function showError(msg) {
+      searchBtn.disabled = false;
+      weatherContent.hidden = true;
+      statusBox.className = "anirban_status_box error";
+      statusBox.textContent = msg;
+    }
+
+    async function fetchCoordinates(city) {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`City lookup failed (HTTP ${res.status}).`);
+      const data = await res.json();
+      if (!data.results || data.results.length === 0) {
+        throw new Error(`No city found for "${city}". Please try another name.`);
+      }
+      return data.results[0];
+    }
+
+    async function fetchWeather(lat, lon) {
+      const params = new URLSearchParams({
+        latitude: lat,
+        longitude: lon,
+        current: "temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code",
+        daily: "weather_code,temperature_2m_max,temperature_2m_min",
+        forecast_days: "5",
+        timezone: "auto"
+      });
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+      if (!res.ok) throw new Error(`Weather API failed (HTTP ${res.status}).`);
+      return res.json();
+    }
+
+    function renderWeather(location, data) {
+      const current = data.current;
+      const daily = data.daily;
+      const info = getWeatherInfo(current.weather_code);
+      const region = [location.admin1, location.country].filter(Boolean).join(", ");
+
+      document.getElementById("anirban_city_name").textContent = region
+        ? `${location.name}, ${region}`
+        : location.name;
+      document.getElementById("anirban_city_meta").textContent =
+        `Lat ${location.latitude.toFixed(2)}° · Lon ${location.longitude.toFixed(2)}°`;
+      document.getElementById("anirban_current_icon").textContent = info.icon;
+      document.getElementById("anirban_current_temp").textContent =
+        `${Math.round(current.temperature_2m)}°C`;
+      document.getElementById("anirban_current_desc").textContent = info.label;
+      document.getElementById("anirban_feels_like").textContent =
+        `${Math.round(current.apparent_temperature)}°C`;
+      document.getElementById("anirban_humidity").textContent =
+        `${current.relative_humidity_2m}%`;
+      document.getElementById("anirban_wind").textContent =
+        `${current.wind_speed_10m} km/h`;
+      document.getElementById("anirban_updated").textContent = new Date(
+        current.time
+      ).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      // Render 5-day forecast cards
+      forecastGrid.innerHTML = daily.time
+        .map((dateStr, i) => {
+          const [y, m, d] = dateStr.split("-");
+          const dt = new Date(y, m - 1, d);
+          const dayName =
+            i === 0
+              ? "Today"
+              : dt.toLocaleDateString(undefined, { weekday: "short" });
+          const shortDate = dt.toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric"
+          });
+          const dayInfo = getWeatherInfo(daily.weather_code[i]);
+          const maxT = Math.round(daily.temperature_2m_max[i]);
+          const minT = Math.round(daily.temperature_2m_min[i]);
+
+          return `
+            <article class="anirban_day_card">
+              <div class="anirban_day_name">${dayName}</div>
+              <div class="anirban_day_date">${shortDate}</div>
+              <span class="anirban_day_icon">${dayInfo.icon}</span>
+              <div class="anirban_day_desc">${dayInfo.label}</div>
+              <div class="anirban_day_temps">${maxT}°<span class="min">/ ${minT}°</span></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      weatherContent.hidden = false;
+    }
+
+    async function loadCityWeather(city) {
+      const cleaned = city.trim();
+      if (!cleaned) return;
+
+      setLoading(true, `Searching for ${cleaned}...`);
+      try {
+        const location = await fetchCoordinates(cleaned);
+        setLoading(true, `Loading 5-day forecast for ${location.name}...`);
+        const weatherData = await fetchWeather(location.latitude, location.longitude);
+        setLoading(false);
+        renderWeather(location, weatherData);
+      } catch (err) {
+        const msg =
+          err instanceof TypeError
+            ? "Network error: unable to connect to the weather API."
+            : err.message || "Something went wrong.";
+        showError(msg);
+      }
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadCityWeather(cityInput.value);
+    });
+
+    quickCities.addEventListener("click", (e) => {
+      const btn = e.target.closest(".anirban_chip");
+      if (!btn) return;
+      cityInput.value = btn.dataset.city;
+      loadCityWeather(btn.dataset.city);
+    });
+
+    // Initial load
+    loadCityWeather("Kolkata");
+  </script>
+</body>
+</html>
